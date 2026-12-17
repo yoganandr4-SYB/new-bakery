@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bakery Stock – Production & Shop</title>
+  <style>
+    :root {
+      --bg: #f8f4ef;
+      --card: #ffffff;
+      --primary: #c45c26;
+      --primary-dark: #a0481c;
+      --accent: #2d5a3d;
+      --danger: #b33a3a;
+      --warning: #d4a017;
+      --text: #2c2c2c;
+      --muted: #6b6b6b;
+      --border: #e8e0d5;
+      --shadow: 0 4px 16px rgba(0,0,0,0.08);
+      --radius: 12px;
+      --prod: #1a5f7a;
+      --shop: #c45c26;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ===== LOGIN SCREEN ===== */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: linear-gradient(145deg, #f8f4ef 0%, #e8d9c8 100%);
+    }
+
+    .login-card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.12);
+      width: 100%;
+      max-width: 420px;
+      padding: 2rem;
+      border: 1px solid var(--border);
+    }
+
+    .login-card h1 {
+      font-size: 1.5rem;
+      text-align: center;
+      margin-bottom: 0.25rem;
+    }
+
+    .login-card .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .role-tab {
+      padding: 0.85rem 0.5rem;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #faf7f3;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.15s;
+    }
+
+    .role-tab:hover { border-color: #ccc; }
+
+    .role-tab.active-prod {
+      border-color: var(--prod);
+      background: #e8f4f8;
+      color: var(--prod);
+    }
+
+    .role-tab.active-shop {
+      border-color: var(--shop);
+      background: #fceee6;
+      color: var(--shop);
+    }
+
+    .role-tab small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.75rem;
+      margin-top: 0.2rem;
+      opacity: 0.8;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: 0.15s;
+    }
+
+    .login-btn.prod { background: var(--prod); }
+    .login-btn.prod:hover { background: #144a5e; }
+    .login-btn.shop { background: var(--shop); }
+    .login-btn.shop:hover { background: var(--primary-dark); }
+
+    .demo-hint {
+      margin-top: 1.25rem;
+      padding: 0.75rem;
+      background: #f3ebe3;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .demo-hint strong { color: var(--text); }
+
+    .login-error {
+      background: #fde8e8;
+      color: var(--danger);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+
+    /* ===== APP SHELL ===== */
+    #app-screen { display: none; }
+
+    header {
+      color: white;
+      padding: 1rem 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    header.prod-theme { background: linear-gradient(135deg, var(--prod), #2a8fb0); }
+    header.shop-theme { background: linear-gradient(135deg, var(--primary), #e07a3d); }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    .role-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.35);
+      color: white;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card .label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-card .value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    .stat-card.warning .value { color: var(--warning); }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 180px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.65rem 1rem 0.65rem 2.3rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: var(--card);
+    }
+
+    .search-box::before {
+      content: "🔍";
+      position: absolute;
+      left: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+      opacity: 0.5;
+    }
+
+    select, button.action {
+      padding: 0.65rem 1rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    button.primary:hover { background: var(--primary-dark); }
+
+    button.secondary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: white;
+      border-color: var(--danger);
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.8rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f3ebe3;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #faf7f3; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge.ingredient { background: #e8f0e9; color: var(--accent); }
+    .badge.product { background: #fceee6; color: var(--primary); }
+
+    .stock-low { color: var(--danger); font-weight: 700; }
+    .stock-ok { color: var(--accent); }
+
+    .actions {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+
+    .actions button {
+      padding: 0.3rem 0.55rem;
+      font-size: 0.78rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+
+    .empty h3 { margin-bottom: 0.5rem; color: var(--text); }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 1rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: 0.2s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: var(--card);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      transform: translateY(12px);
+      transition: 0.2s;
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal .modal-header {
+      padding: 1.25rem 1.5rem 0.5rem;
+    }
+
+    .modal .modal-header h2 { font-size: 1.15rem; }
+
+    .modal .body { padding: 1rem 1.5rem; }
+
+    .modal .modal-footer {
+      padding: 1rem 1.5rem 1.25rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: #2c2c2c;
+      color: white;
+      padding: 0.85rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow);
+      transform: translateY(20px);
+      opacity: 0;
+      transition: 0.25s;
+      z-index: 200;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .info-banner {
+      background: #e8f4f8;
+      border: 1px solid #b8d4e0;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      margin-bottom: 1.25rem;
+      color: #1a5f7a;
+    }
+
+    .info-banner.shop {
+      background: #fceee6;
+      border-color: #e8c9b0;
+      color: #8a3c12;
+    }
+
+    @media (max-width: 640px) {
+      th:nth-child(4), td:nth-child(4) { display: none; }
+      .form-row { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="login-screen">
+    <div class="login-card">
+      <h1>🥖 Bakery Stock</h1>
+      <p class="subtitle">Select your unit and login</p>
+
+      <div class="role-tabs">
+        <div class="role-tab active-prod" id="tab-prod" onclick="selectRole('production')">
+          Production Unit
+          <small>Products + Ingredients</small>
+        </div>
+        <div class="role-tab" id="tab-shop" onclick="selectRole('shop')">
+          Shop
+          <small>Finished products only</small>
+        </div>
+      </div>
+
+      <div class="login-error" id="login-error">Invalid username or password</div>
+
+      <div class="form-group">
+        <label for="login-user">Username</label>
+        <input type="text" id="login-user" placeholder="Enter username" autocomplete="username" />
+      </div>
+      <div class="form-group">
+        <label for="login-pass">Password</label>
+        <input type="password" id="login-pass" placeholder="Enter password" autocomplete="current-password" />
+      </div>
+
+      <button class="login-btn prod" id="login-btn" onclick="doLogin()">Login as Production</button>
+
+      <div class="demo-hint">
+        <strong>Demo logins</strong><br>
+        Production → <strong>prod</strong> / <strong>prod123</strong><br>
+        Shop → <strong>shop</strong> / <strong>shop123</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APP SCREEN ==================== -->
+  <div id="app-screen">
+    <header id="app-header">
+      <h1 id="app-title">🥖 Bakery Stock</h1>
+      <div class="header-right">
+        <span class="role-badge" id="role-badge">Production</span>
+        <span id="user-display"></span>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="info-banner" id="info-banner"></div>
+
+      <div class="stats" id="stats">
+        <div class="stat-card" id="stat-card-total">
+          <div class="label">Total items</div>
+          <div class="value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card" id="stat-card-ingredients">
+          <div class="label">Ingredients</div>
+          <div class="value" id="stat-ingredients">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">Products</div>
+          <div class="value" id="stat-products">0</div>
+        </div>
+        <div class="stat-card warning">
+          <div class="label">Low stock</div>
+          <div class="value" id="stat-low">0</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <input type="text" id="search" placeholder="Search items..." />
+        </div>
+        <select id="filter-type">
+          <option value="all">All types</option>
+          <option value="ingredient">Ingredients</option>
+          <option value="product">Products</option>
+        </select>
+        <select id="filter-stock">
+          <option value="all">All stock</option>
+          <option value="low">Low stock only</option>
+        </select>
+        <button class="primary action" id="btn-add" onclick="openAdd()">+ Add item</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Type</th>
+              <th>Stock</th>
+              <th>Unit</th>
+              <th>Min level</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div class="empty" id="empty-state" style="display:none;">
+          <h3>No items yet</h3>
+          <p>Click “+ Add item” to start tracking stock.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Add item</h2>
+      </div>
+      <div class="body">
+        <input type="hidden" id="edit-id" />
+        <div class="form-group">
+          <label for="item-name">Name</label>
+          <input type="text" id="item-name" placeholder="e.g. Bread flour, Sourdough loaf" />
+        </div>
+        <div class="form-group" id="type-group">
+          <label for="item-type">Type</label>
+          <select id="item-type">
+            <option value="ingredient">Ingredient</option>
+            <option value="product">Finished product</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="item-qty">Current stock</label>
+            <input type="number" id="item-qty" min="0" step="0.01" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="item-unit">Unit</label>
+            <input type="text" id="item-unit" placeholder="kg, pcs, L..." />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="item-min">Low-stock alert level</label>
+          <input type="number" id="item-min" min="0" step="0.01" value="5" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="ghost action" onclick="closeModal()">Cancel</button>
+        <button class="primary action" onclick="saveItem()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Adjust Stock Modal -->
+  <div class="modal-overlay" id="adjust-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="adjust-title">Adjust stock</h2>
+      </div>
+      <div class="body">
+        <input type="hidden" id="adjust-id" />
+        <p style="margin-bottom:1rem; color:var(--muted);" id="adjust-current"></p>
+        <div class="form-group">
+          <label for="adjust-amount">Amount</label>
+          <input type="number" id="adjust-amount" step="0.01" placeholder="Enter quantity" />
+        </div>
+        <div class="form-group">
+          <label>Action</label>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="secondary action" style="flex:1;" onclick="adjustStock(1)">+ Add</button>
+            <button class="danger action" style="flex:1;" onclick="adjustStock(-1)">− Remove</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="ghost action" onclick="closeAdjustModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ========== USERS (demo) ==========
+    const USERS = {
+      prod: { password: 'prod123', role: 'production', name: 'Production Team' },
+      shop: { password: 'shop123', role: 'shop',      name: 'Shop Counter' }
+    };
+
+    let currentUser = null;
+    let selectedRole = 'production';
+
+    // ========== STORAGE (safe) ==========
+    const STORAGE_KEY = 'bakery_stock_v3';
+    const SESSION_KEY = 'bakery_session_v3';
+
+    function canUseStorage() {
+      try {
+        const s = window.localStorage;
+        s.setItem('__t', '1');
+        s.removeItem('__t');
+        return true;
+      } catch (e) { return false; }
+    }
+    const storageOk = canUseStorage();
+
+    function loadItems() {
+      if (!storageOk) return [];
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveItems() {
+      if (!storageOk) return;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function saveSession() {
+      if (!storageOk) return;
+      try {
+        window.localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+      } catch (e) {}
+    }
+
+    function loadSession() {
+      if (!storageOk) return null;
+      try {
+        const raw = window.localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function clearSession() {
+      if (!storageOk) return;
+      try { window.localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    }
+
+    function uid() {
+      return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+    }
+
+    let items = loadItems();
+
+    if (items.length === 0) {
+      items = [
+        { id: uid(), name: 'Bread flour', type: 'ingredient', qty: 45, unit: 'kg', min: 20 },
+        { id: uid(), name: 'Caster sugar', type: 'ingredient', qty: 12, unit: 'kg', min: 8 },
+        { id: uid(), name: 'Fresh yeast', type: 'ingredient', qty: 1.5, unit: 'kg', min: 2 },
+        { id: uid(), name: 'Butter', type: 'ingredient', qty: 8, unit: 'kg', min: 5 },
+        { id: uid(), name: 'Sourdough loaf', type: 'product', qty: 24, unit: 'pcs', min: 10 },
+        { id: uid(), name: 'Croissant', type: 'product', qty: 36, unit: 'pcs', min: 15 },
+        { id: uid(), name: 'Chocolate muffin', type: 'product', qty: 18, unit: 'pcs', min: 12 },
+      ];
+      saveItems();
+    }
+
+    // ========== LOGIN ==========
+    function selectRole(role) {
+      selectedRole = role;
+      document.getElementById('tab-prod').className = 'role-tab' + (role === 'production' ? ' active-prod' : '');
+      document.getElementById('tab-shop').className = 'role-tab' + (role === 'shop' ? ' active-shop' : '');
+      const btn = document.getElementById('login-btn');
+      if (role === 'production') {
+        btn.textContent = 'Login as Production';
+        btn.className = 'login-btn prod';
+      } else {
+        btn.textContent = 'Login as Shop';
+        btn.className = 'login-btn shop';
+      }
+      document.getElementById('login-error').style.display = 'none';
+    }
+
+    function doLogin() {
+      const user = document.getElementById('login-user').value.trim().toLowerCase();
+      const pass = document.getElementById('login-pass').value;
+      const err = document.getElementById('login-error');
+
+      const account = USERS[user];
+      if (!account || account.password !== pass) {
+        err.style.display = 'block';
+        err.textContent = 'Invalid username or password';
+        return;
+      }
+
+      if (account.role !== selectedRole) {
+        err.style.display = 'block';
+        err.textContent = 'This account belongs to ' + (account.role === 'production' ? 'Production Unit' : 'Shop') + '. Select the correct tab.';
+        return;
+      }
+
+      currentUser = { username: user, role: account.role, name: account.name };
+      saveSession();
+      showApp();
+    }
+
+    function doLogout() {
+      currentUser = null;
+      clearSession();
+      document.getElementById('app-screen').style.display = 'none';
+      document.getElementById('login-screen').style.display = 'flex';
+      document.getElementById('login-user').value = '';
+      document.getElementById('login-pass').value = '';
+      document.getElementById('login-error').style.display = 'none';
+      selectRole('production');
+    }
+
+    function showApp() {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('app-screen').style.display = 'block';
+
+      const isProd = currentUser.role === 'production';
+      const header = document.getElementById('app-header');
+      header.className = isProd ? 'prod-theme' : 'shop-theme';
+
+      document.getElementById('app-title').textContent = isProd
+        ? '🏭 Production Unit'
+        : '🏪 Shop – Products';
+
+      document.getElementById('role-badge').textContent = isProd ? 'Production' : 'Shop';
+      document.getElementById('user-display').textContent = currentUser.name;
+
+      const banner = document.getElementById('info-banner');
+      if (isProd) {
+        banner.className = 'info-banner';
+        banner.textContent = 'Production: Full access to Ingredients + Finished products. Use ingredients for baking and update product stock.';
+      } else {
+        banner.className = 'info-banner shop';
+        banner.textContent = 'Shop: Finished products only. Update stock when items are sold. No ingredients access.';
+      }
+
+      // Shop: hide ingredients filter + stats, force products only
+      const typeFilter = document.getElementById('filter-type');
+      const ingStat = document.getElementById('stat-card-ingredients');
+      const totalStat = document.getElementById('stat-card-total');
+
+      if (isProd) {
+        typeFilter.style.display = '';
+        typeFilter.value = 'all';
+        // restore all options
+        typeFilter.innerHTML = `
+          <option value="all">All types</option>
+          <option value="ingredient">Ingredients</option>
+          <option value="product">Products</option>
+        `;
+        ingStat.style.display = '';
+        totalStat.style.display = '';
+      } else {
+        typeFilter.innerHTML = `<option value="product">Products</option>`;
+        typeFilter.value = 'product';
+        typeFilter.style.display = 'none'; // no need to show filter
+        ingStat.style.display = 'none';
+        totalStat.style.display = 'none';
+      }
+
+      render();
+    }
+
+    // ========== RENDER ==========
+    function render() {
+      if (!currentUser) return;
+
+      const isShop = currentUser.role === 'shop';
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const typeF = document.getElementById('filter-type').value;
+      const stockF = document.getElementById('filter-stock').value;
+
+      let filtered = items.filter(item => {
+        // Shop can NEVER see ingredients
+        if (isShop && item.type === 'ingredient') return false;
+        if (q && !item.name.toLowerCase().includes(q)) return false;
+        if (typeF !== 'all' && item.type !== typeF) return false;
+        if (stockF === 'low' && item.qty > item.min) return false;
+        return true;
+      });
+
+      // Stats – for shop only count products
+      if (isShop) {
+        const products = items.filter(i => i.type === 'product');
+        document.getElementById('stat-products').textContent = products.length;
+        document.getElementById('stat-low').textContent = products.filter(i => i.qty <= i.min).length;
+      } else {
+        document.getElementById('stat-total').textContent = items.length;
+        document.getElementById('stat-ingredients').textContent = items.filter(i => i.type === 'ingredient').length;
+        document.getElementById('stat-products').textContent = items.filter(i => i.type === 'product').length;
+        document.getElementById('stat-low').textContent = items.filter(i => i.qty <= i.min).length;
+      }
+
+      const tbody = document.getElementById('table-body');
+      const empty = document.getElementById('empty-state');
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      filtered.forEach(item => {
+        const isLow = item.qty <= item.min;
+        const tr = document.createElement('tr');
+
+        // Production can edit/delete everything
+        // Shop can only adjust stock (no edit/delete of master data)
+        let actionBtns = `<button onclick="openAdjust('${item.id}')">± Stock</button>`;
+        if (currentUser.role === 'production') {
+          actionBtns += `
+            <button onclick="openEdit('${item.id}')">Edit</button>
+            <button style="color:var(--danger)" onclick="removeItem('${item.id}')">Delete</button>`;
+        }
+
+        tr.innerHTML = `
+          <td><strong>${esc(item.name)}</strong></td>
+          <td><span class="badge ${item.type}">${item.type === 'ingredient' ? 'Ingredient' : 'Product'}</span></td>
+          <td class="${isLow ? 'stock-low' : 'stock-ok'}">${fmt(item.qty)} ${esc(item.unit || '')}</td>
+          <td>${esc(item.unit || '—')}</td>
+          <td>${fmt(item.min)}</td>
+          <td><div class="actions">${actionBtns}</div></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function fmt(n) {
+      return Number.isInteger(n) ? n : Number(n).toFixed(2);
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // ========== MODALS ==========
+    function openAdd() {
+      document.getElementById('modal-title').textContent = 'Add item';
+      document.getElementById('edit-id').value = '';
+      document.getElementById('item-name').value = '';
+      document.getElementById('item-qty').value = '0';
+      document.getElementById('item-unit').value = '';
+      document.getElementById('item-min').value = '5';
+
+      const typeSelect = document.getElementById('item-type');
+      const typeGroup = document.getElementById('type-group');
+
+      if (currentUser.role === 'shop') {
+        // Shop can only add products
+        typeSelect.innerHTML = `<option value="product">Finished product</option>`;
+        typeSelect.value = 'product';
+        typeGroup.style.display = 'none';
+      } else {
+        typeSelect.innerHTML = `
+          <option value="ingredient">Ingredient</option>
+          <option value="product">Finished product</option>
+        `;
+        typeSelect.value = 'product';
+        typeGroup.style.display = '';
+      }
+
+      document.getElementById('modal').classList.add('open');
+      document.getElementById('item-name').focus();
+    }
+
+    function openEdit(id) {
+      if (currentUser.role !== 'production') {
+        toast('Only Production can edit items');
+        return;
+      }
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      document.getElementById('modal-title').textContent = 'Edit item';
+      document.getElementById('edit-id').value = item.id;
+      document.getElementById('item-name').value = item.name;
+      document.getElementById('item-qty').value = item.qty;
+      document.getElementById('item-unit').value = item.unit || '';
+      document.getElementById('item-min').value = item.min;
+
+      const typeSelect = document.getElementById('item-type');
+      const typeGroup = document.getElementById('type-group');
+      typeSelect.innerHTML = `
+        <option value="ingredient">Ingredient</option>
+        <option value="product">Finished product</option>
+      `;
+      typeSelect.value = item.type;
+      typeGroup.style.display = '';
+
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+    }
+
+    function saveItem() {
+      const id = document.getElementById('edit-id').value;
+      const name = document.getElementById('item-name').value.trim();
+      let type = document.getElementById('item-type').value;
+      const qty = parseFloat(document.getElementById('item-qty').value) || 0;
+      const unit = document.getElementById('item-unit').value.trim();
+      const min = parseFloat(document.getElementById('item-min').value) || 0;
+
+      if (!name) {
+        toast('Please enter a name');
+        return;
+      }
+
+      // Shop forced to product only
+      if (currentUser.role === 'shop') {
+        type = 'product';
+      }
+
+      if (id) {
+        if (currentUser.role !== 'production') {
+          toast('Only Production can edit items');
+          return;
+        }
+        const item = items.find(i => i.id === id);
+        if (item) {
+          item.name = name;
+          item.type = type;
+          item.qty = qty;
+          item.unit = unit;
+          item.min = min;
+          toast('Item updated');
+        }
+      } else {
+        items.push({ id: uid(), name, type, qty, unit, min });
+        toast('Item added');
+      }
+
+      saveItems();
+      closeModal();
+      render();
+    }
+
+    function openAdjust(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      // Shop cannot touch ingredients (safety)
+      if (currentUser.role === 'shop' && item.type === 'ingredient') {
+        toast('Shop cannot access ingredients');
+        return;
+      }
+
+      document.getElementById('adjust-id').value = item.id;
+      document.getElementById('adjust-title').textContent = 'Adjust: ' + item.name;
+      document.getElementById('adjust-current').textContent = 'Current stock: ' + fmt(item.qty) + ' ' + (item.unit || '');
+      document.getElementById('adjust-amount').value = '';
+      document.getElementById('adjust-modal').classList.add('open');
+      document.getElementById('adjust-amount').focus();
+    }
+
+    function closeAdjustModal() {
+      document.getElementById('adjust-modal').classList.remove('open');
+    }
+
+    function adjustStock(direction) {
+      const id = document.getElementById('adjust-id').value;
+      const amount = parseFloat(document.getElementById('adjust-amount').value);
+      if (!amount || amount <= 0) {
+        toast('Enter a positive amount');
+        return;
+      }
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+
+      if (currentUser.role === 'shop' && item.type === 'ingredient') {
+        toast('Shop cannot access ingredients');
+        return;
+      }
+
+      if (direction > 0) {
+        item.qty += amount;
+        toast('Added ' + fmt(amount) + ' ' + (item.unit || ''));
+      } else {
+        item.qty = Math.max(0, item.qty - amount);
+        toast('Removed ' + fmt(amount) + ' ' + (item.unit || ''));
+      }
+      saveItems();
+      closeAdjustModal();
+      render();
+    }
+
+    function removeItem(id) {
+      if (currentUser.role !== 'production') {
+        toast('Only Production can delete items');
+        return;
+      }
+      if (!confirm('Delete this item?')) return;
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      toast('Item deleted');
+      render();
+    }
+
+    document.getElementById('search').addEventListener('input', render);
+    document.getElementById('filter-type').addEventListener('change', render);
+    document.getElementById('filter-stock').addEventListener('change', render);
+
+    document.getElementById('modal').addEventListener('click', e => {
+      if (e.target.id === 'modal') closeModal();
+    });
+    document.getElementById('adjust-modal').addEventListener('click', e => {
+      if (e.target.id === 'adjust-modal') closeAdjustModal();
+    });
+
+    document.getElementById('login-pass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doLogin();
+    });
+    document.getElementById('login-user').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('login-pass').focus();
+    });
+
+    // Auto-login if session exists
+    const existing = loadSession();
+    if (existing && existing.role) {
+      currentUser = existing;
+      showApp();
+    }
+  </script>
+</body>
+</html>
